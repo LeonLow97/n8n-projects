@@ -1,0 +1,442 @@
+{
+  "name": "Heicoders Capstone Project",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1nYUwlCIVl5OMKeUAp76Z12yi8eU2fTPq",
+          "mode": "list",
+          "cachedResultName": "capstone",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1nYUwlCIVl5OMKeUAp76Z12yi8eU2fTPq"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        144
+      ],
+      "id": "c688f19a-7d95-48a5-a838-6f0a83ed479e",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CzREAo8vnqo2pO86",
+          "name": "jiewei.nou@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -416,
+        144
+      ],
+      "id": "b5ac44c8-49ad-49c3-b5ef-fc40b0add71c",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CzREAo8vnqo2pO86",
+          "name": "jiewei.nou@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "capstone",
+          "mode": "list",
+          "cachedResultName": "capstone"
+        },
+        "options": {
+          "pineconeNamespace": "Bank Product"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        -176,
+        144
+      ],
+      "id": "64335702-1dd2-4df4-b616-069fab301f58",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "0MhlW2Y9sfXR0Qpi",
+          "name": "jiewei.nou@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -80,
+        400
+      ],
+      "id": "4ebb7171-0959-4ea6-bddb-377ac66323fe",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        592
+      ],
+      "id": "af3fcaf0-d6c0-475b-acfb-0ef0c5e50c3e",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -304,
+        400
+      ],
+      "id": "97c608b2-f638-4d44-864c-77fc74a9c678",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "Vy9mr0skQhrFLqcn",
+          "name": "1 Feb 2026"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        272,
+        144
+      ],
+      "id": "c5531cd9-f044-4e73-8f3b-da103b5301df",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Krf8vEKvEj7J7hUG",
+          "name": "1 Feb 2026"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        144
+      ],
+      "id": "b72f9291-4310-4d7c-bac0-1470d732ab2e",
+      "name": "Mark a message as read",
+      "webhookId": "69c76889-9d7e-46b9-b335-99f58a9bfabc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Krf8vEKvEj7J7hUG",
+          "name": "1 Feb 2026"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Gmail Trigger').item.json.text }}",
+        "options": {
+          "systemMessage": "=1. Requirements\n- You must use the Pinecone tool to gather information for all responses.\n- You should not fabricate just rely on general HeiFinance banking products to answer questions.\n- If anyone asks any questions that are unrelated, please decline politely and direct them to ceo@gmail.com\n\n2. Follow the message template below:\nDear {{ $('Gmail Trigger').item.json.from.value[0].name }},\n\nThank you for reaching out to HeiFinance Bank.\n\n[Answer to customer’s specific query. Ensure details are accurate and taken from the official product fact sheet. If applicable, include relevant fees, or exceptions.]\n\nFor your reference:\n• [Key detail 1]  \n• [Key detail 2]  \n• [Key detail 3, if needed]  \n\nIf you have any further questions, please do not hesitate to contact us at cust.service@heifinance.com\n\nWarm regards,  \nLow Jie Wei\nCustomer Service Officer  \nHeiFinance Bank\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        752,
+        144
+      ],
+      "id": "bfe71d68-6a10-44a6-bc01-a1fe0e2aeaed",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "This RAG contains data about HeiFinance Bank Product Fact Sheet.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "capstone",
+          "mode": "list",
+          "cachedResultName": "capstone"
+        },
+        "topK": 6,
+        "options": {
+          "pineconeNamespace": "Bank Product"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        880,
+        384
+      ],
+      "id": "9ac8697b-d9c4-4f4f-ab1a-3b24528b79b3",
+      "name": "Pinecone Vector Store1",
+      "credentials": {
+        "pineconeApi": {
+          "id": "0MhlW2Y9sfXR0Qpi",
+          "name": "jiewei.nou@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        576
+      ],
+      "id": "187fb72c-398c-49e8-ae4f-8826d26e5ce9",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "Vy9mr0skQhrFLqcn",
+          "name": "1 Feb 2026"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-nano",
+          "mode": "list",
+          "cachedResultName": "gpt-5-nano"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        672,
+        384
+      ],
+      "id": "2b6b472e-bcf8-4bf9-a95e-0314fd1af97c",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "Vy9mr0skQhrFLqcn",
+          "name": "1 Feb 2026"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $('Gmail Trigger').item.json.subject }}",
+        "message": "={{ $json.output }}",
+        "options": {
+          "threadId": "={{ $('Gmail Trigger').item.json.threadId }}",
+          "sendTo": "={{ $('Gmail Trigger').item.json.from.value[0].address }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1216,
+        144
+      ],
+      "id": "c417d3fe-b6a6-43e2-8529-068e153e9d18",
+      "name": "Create a draft",
+      "webhookId": "be562ce2-5a23-4404-91a1-330de0cd9e25",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Krf8vEKvEj7J7hUG",
+          "name": "1 Feb 2026"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Mark a message as read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark a message as read": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "35a9cfaf-36c8-4604-9a90-812f94d0d77b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fcfd32e9bcd1cbecda4fc3f82dd805a00f285d32788769e7af2db5cfa878a356"
+  },
+  "id": "9B68f0vIrHIDPvBo",
+  "tags": []
+}
